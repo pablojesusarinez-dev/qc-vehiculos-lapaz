@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Calidad · Recepción de Vehículos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #14171A;
+    --panel: #1D2126;
+    --panel-2: #23282E;
+    --line: #333A42;
+    --text: #E8E6E1;
+    --muted: #9AA3AC;
+    --amber: #F2A93B;
+    --green: #4CAF7D;
+    --red: #E0625B;
+    --blue: #5C8AA6;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;}
+  h1,h2,h3,.display{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:0.04em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  header.top{
+    padding:18px 24px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+    background:linear-gradient(180deg,#181B1F,#14171A);
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .tag-hole{width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--amber);}
+  .brand h1{font-size:22px;margin:0;font-weight:700;color:var(--text);}
+  .brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:0.08em;text-transform:none;font-family:'Inter';}
+  .route{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;}
+  .route b{color:var(--amber);font-weight:600;}
+  nav.tabs{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--bg);}
+  nav.tabs button{
+    background:none;border:none;color:var(--muted);padding:12px 16px;font-family:'Barlow Condensed';
+    font-size:15px;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;border-bottom:2px solid transparent;
+  }
+  nav.tabs button.active{color:var(--amber);border-bottom-color:var(--amber);}
+  main{max-width:1100px;margin:0 auto;padding:24px;}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  @media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr;}}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;letter-spacing:0.03em;}
+  input[type=text],input[type=number],input[type=date],select,textarea{
+    width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);
+    padding:9px 10px;border-radius:6px;font-family:'Inter';font-size:14px;
+  }
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--amber);outline-offset:1px;}
+  textarea{min-height:70px;resize:vertical;}
+  .field{margin-bottom:14px;}
+  h2.section-title{font-size:18px;margin:0 0 14px 0;color:var(--amber);border-bottom:1px dashed var(--line);padding-bottom:8px;}
+  .checklist-item{
+    display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;
+    padding:10px 0;border-bottom:1px solid var(--line);
+  }
+  .checklist-item:last-child{border-bottom:none;}
+  .checklist-item .item-name{font-size:14px;}
+  .item-name small{display:block;color:var(--muted);font-size:11px;}
+  .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;}
+  .seg button{
+    background:var(--panel-2);color:var(--muted);border:none;padding:6px 12px;font-size:12px;cursor:pointer;
+    font-family:'Barlow Condensed';letter-spacing:0.04em;text-transform:uppercase;border-right:1px solid var(--line);
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button.sel-bien.active{background:var(--green);color:#0d1210;}
+  .seg button.sel-obs.active{background:var(--amber);color:#241a06;}
+  .seg button.sel-mal.active{background:var(--red);color:#240b09;}
+  .photo-zone{border:1px dashed var(--line);border-radius:8px;padding:16px;text-align:center;}
+  .photo-zone input{display:none;}
+  .photo-zone .btn-upload{cursor:pointer;color:var(--amber);font-family:'Barlow Condensed';letter-spacing:0.05em;text-transform:uppercase;}
+  .thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;}
+  .thumb{position:relative;width:88px;height:88px;border-radius:6px;overflow:hidden;border:1px solid var(--line);}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .thumb .rm{position:absolute;top:2px;right:2px;background:rgba(20,23,26,0.85);color:var(--red);border:none;
+    border-radius:50%;width:20px;height:20px;font-size:12px;cursor:pointer;line-height:1;}
+  .btn{
+    background:var(--amber);color:#241a06;border:none;padding:11px 20px;border-radius:6px;font-family:'Barlow Condensed';
+    font-size:15px;letter-spacing:0.05em;text-transform:uppercase;font-weight:600;cursor:pointer;
+  }
+  .btn.secondary{background:transparent;color:var(--text);border:1px solid var(--line);}
+  .btn.danger{background:var(--red);color:#fff;}
+  .btn:disabled{opacity:0.5;cursor:not-allowed;}
+  .actions-row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px;}
+  .stamp{
+    display:inline-block;border:3px solid;border-radius:8px;padding:3px 12px;transform:rotate(-6deg);
+    font-family:'Barlow Condensed';font-weight:700;letter-spacing:0.08em;text-transform:uppercase;font-size:13px;
+  }
+  .stamp.aprobado{color:var(--green);border-color:var(--green);}
+  .stamp.observado{color:var(--amber);border-color:var(--amber);}
+  .stamp.rechazado{color:var(--red);border-color:var(--red);}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);}
+  th{color:var(--muted);font-family:'Barlow Condensed';font-weight:600;letter-spacing:0.04em;text-transform:uppercase;font-size:12px;}
+  tr.row:hover{background:var(--panel-2);cursor:pointer;}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px;}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .filters select,.filters input{width:auto;min-width:140px;}
+  .toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel-2);border:1px solid var(--amber);
+    color:var(--text);padding:10px 18px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;
+  }
+  .toast.show{opacity:1;}
+  .vin-cell{font-family:'IBM Plex Mono';letter-spacing:0.03em;}
+  .badge-tipo{font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:var(--muted);}
+  .detail-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:16px;}
+  .close-x{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;}
+  @media print{
+    header.top,nav.tabs,.no-print{display:none !important;}
+    body{background:#fff;color:#000;}
+    .panel{border:1px solid #ccc;background:#fff;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="tag-hole"></span>
+    <div>
+      <h1>Control de Calidad</h1>
+      <small>Recepción de vehículos eléctricos — Sucursal La Paz</small>
+    </div>
+  </div>
+  <div class="route">Origen <b>COCHABAMBA (Central)</b> → Destino <b>LA PAZ (Sucursal)</b></div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="nuevo">Nuevo registro</button>
+  <button class="tab-btn" data-tab="historial">Historial</button>
+</nav>
+
+<main>
+
+  <!-- ===== TAB: NUEVO REGISTRO ===== -->
+  <section id="tab-nuevo">
+    <div class="panel">
+      <h2 class="section-title">Datos generales del vehículo</h2>
+      <div class="grid3">
+        <div class="field">
+          <label>VIN / Número de chasis *</label>
+          <input type="text" id="f-vin" class="mono" placeholder="Ej. LZWXCAA1XPB000123" maxlength="20">
+        </div>
+        <div class="field">
+          <label>Modelo *</label>
+          <input type="text" id="f-modelo" placeholder="Ej. E-Moto Urban 2000W">
+        </div>
+        <div class="field">
+          <label>Tipo de vehículo *</label>
+          <select id="f-tipo">
+            <option value="">Seleccionar...</option>
+            <option value="Moto eléctrica">Moto eléctrica</option>
+            <option value="Auto eléctrico">Auto eléctrico</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Fecha de recepción</label>
+          <input type="date" id="f-fecha">
+        </div>
+        <div class="field">
+          <label>Responsable (asesor comercial) *</label>
+          <input type="text" id="f-responsable" placeholder="Nombre y apellido">
+        </div>
+        <div class="field">
+          <label>Odómetro / Kilometraje (km)</label>
+          <input type="number" id="f-km" min="0" placeholder="0">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="section-title">Checklist técnico</h2>
+      <div id="checklist-container"></div>
+    </div>
+
+    <div class="panel">
+      <h2 class="section-title">Fotos de respaldo</h2>
+      <div class="photo-zone">
+        <label class="btn-upload" for="f-photos">📷 Tomar / subir fotos (frontal, trasera, laterales, VIN, daños)</label>
+        <input type="file" id="f-photos" accept="image/*" capture="environment" multiple>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+
+    <div class="panel">
+      <h2 class="section-title">Resultado de la inspección</h2>
+      <div class="grid2">
+        <div class="field">
+          <label>Estado final *</label>
+          <select id="f-estado">
+            <option value="">Seleccionar...</option>
+            <option value="aprobado">Aprobado</option>
+            <option value="observado">Observado</option>
+            <option value="rechazado">Rechazado</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Observaciones generales</label>
+          <textarea id="f-obs" placeholder="Detalle de daños, faltantes, o comentarios adicionales..."></textarea>
+        </div>
+      </div>
+      <div class="actions-row">
+        <button class="btn secondary" id="btn-limpiar">Limpiar formulario</button>
+        <button class="btn" id="btn-guardar">Guardar registro</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TAB: HISTORIAL ===== -->
+  <section id="tab-historial" style="display:none;">
+    <div class="panel">
+      <div class="filters">
+        <select id="filtro-tipo">
+          <option value="">Todos los tipos</option>
+          <option value="Moto eléctrica">Moto eléctrica</option>
+          <option value="Auto eléctrico">Auto eléctrico</option>
+        </select>
+        <select id="filtro-estado">
+          <option value="">Todos los estados</option>
+          <option value="aprobado">Aprobado</option>
+          <option value="observado">Observado</option>
+          <option value="rechazado">Rechazado</option>
+        </select>
+        <input type="text" id="filtro-busqueda" placeholder="Buscar VIN o modelo...">
+        <button class="btn secondary" id="btn-exportar" style="margin-left:auto;">Exportar respaldo (JSON)</button>
+      </div>
+      <div id="tabla-container"></div>
+    </div>
+  </section>
+
+  <!-- ===== DETALLE (modal simple) ===== -->
+  <section id="detalle-view" style="display:none;">
+    <div class="panel">
+      <div id="detalle-content"></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- Persistencia ----------
+// Se intenta usar localStorage (funciona en GitHub Pages / navegador real).
+// Si no está disponible (ej. algunas vistas previas en sandbox), se usa memoria temporal.
+let memoryStore = null;
+function storageAvailable(){
+  try{ const k='__t__'; localStorage.setItem(k,'1'); localStorage.removeItem(k); return true; }
+  catch(e){ return false; }
+}
+const HAS_LS = storageAvailable();
+function loadData(){
+  if(HAS_LS){
+    try{ return JSON.parse(localStorage.getItem('qc_registros')||'[]'); }catch(e){ return []; }
+  }
+  return memoryStore || (memoryStore = []);
+}
+function saveData(data){
+  if(HAS_LS){ localStorage.setItem('qc_registros', JSON.stringify(data)); }
+  else{ memoryStore = data; }
+}
+
+// ---------- Checklist técnico ----------
+const CHECKLIST_ITEMS = [
+  {id:'carroceria', label:'Carrocería y pintura', hint:'rayones, golpes, abolladuras'},
+  {id:'bateria', label:'Nivel de carga de batería', hint:'porcentaje visible en tablero'},
+  {id:'puerto_carga', label:'Puerto y cable de carga', hint:'conector sin daños, cable incluido'},
+  {id:'llantas', label:'Estado de llantas', hint:'desgaste, presión visual'},
+  {id:'frenos', label:'Frenos', hint:'funcionamiento delantero/trasero'},
+  {id:'luces', label:'Luces', hint:'delanteras, traseras, direccionales'},
+  {id:'espejos', label:'Espejos retrovisores', hint:'presentes y sin roturas'},
+  {id:'tablero', label:'Tablero / testigos', hint:'encendido correcto, sin códigos de error'},
+  {id:'accesorios', label:'Accesorios entregados', hint:'cargador, llave/tarjeta, casco (motos)'},
+  {id:'documentos', label:'Documentos', hint:'tarjeta de propiedad, garantía, manual'},
+];
+
+let checklistState = {};
+function renderChecklist(){
+  const c = document.getElementById('checklist-container');
+  c.innerHTML = CHECKLIST_ITEMS.map(item=>`
+    <div class="checklist-item">
+      <div class="item-name">${item.label}<small>${item.hint}</small></div>
+      <div class="seg" data-item="${item.id}">
+        <button type="button" class="sel-bien" data-val="bien">Bien</button>
+        <button type="button" class="sel-obs" data-val="observado">Observado</button>
+        <button type="button" class="sel-mal" data-val="malo">Malo</button>
+      </div>
+    </div>
+  `).join('');
+  c.querySelectorAll('.seg button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const seg = btn.parentElement;
+      const itemId = seg.dataset.item;
+      checklistState[itemId] = btn.dataset.val;
+      seg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+}
+renderChecklist();
+
+// ---------- Fotos ----------
+let photosBuffer = [];
+document.getElementById('f-photos').addEventListener('change', async (e)=>{
+  const files = Array.from(e.target.files);
+  for(const file of files){
+    const dataUrl = await compressImage(file, 900, 0.75);
+    photosBuffer.push(dataUrl);
+  }
+  renderThumbs();
+  e.target.value = '';
+});
+function compressImage(file, maxW, quality){
+  return new Promise((resolve)=>{
+    const reader = new FileReader();
+    reader.onload = (ev)=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const scale = Math.min(1, maxW/img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width*scale;
+        canvas.height = img.height*scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function renderThumbs(){
+  const t = document.getElementById('thumbs');
+  t.innerHTML = photosBuffer.map((src,i)=>`
+    <div class="thumb">
+      <img src="${src}">
+      <button class="rm" data-i="${i}" title="Quitar foto">✕</button>
+    </div>
+  `).join('');
+  t.querySelectorAll('.rm').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      photosBuffer.splice(parseInt(b.dataset.i),1);
+      renderThumbs();
+    });
+  });
+}
+
+// ---------- Guardar ----------
+document.getElementById('f-fecha').valueAsDate = new Date();
+
+document.getElementById('btn-guardar').addEventListener('click', ()=>{
+  const vin = document.getElementById('f-vin').value.trim();
+  const modelo = document.getElementById('f-modelo').value.trim();
+  const tipo = document.getElementById('f-tipo').value;
+  const responsable = document.getElementById('f-responsable').value.trim();
+  const estado = document.getElementById('f-estado').value;
+
+  if(!vin || !modelo || !tipo || !responsable || !estado){
+    showToast('Completa los campos obligatorios (*) antes de guardar.');
+    return;
+  }
+
+  const registro = {
+    id: 'reg_'+Date.now(),
+    vin, modelo, tipo,
+    fecha: document.getElementById('f-fecha').value,
+    responsable,
+    km: document.getElementById('f-km').value,
+    checklist: {...checklistState},
+    fotos: [...photosBuffer],
+    estado,
+    observaciones: document.getElementById('f-obs').value.trim(),
+    creado: new Date().toISOString()
+  };
+
+  const data = loadData();
+  data.unshift(registro);
+  saveData(data);
+
+  showToast('Registro guardado correctamente ✓');
+  limpiarFormulario();
+  renderTabla();
+});
+
+document.getElementById('btn-limpiar').addEventListener('click', limpiarFormulario);
+function limpiarFormulario(){
+  document.getElementById('f-vin').value='';
+  document.getElementById('f-modelo').value='';
+  document.getElementById('f-tipo').value='';
+  document.getElementById('f-responsable').value='';
+  document.getElementById('f-km').value='';
+  document.getElementById('f-estado').value='';
+  document.getElementById('f-obs').value='';
+  document.getElementById('f-fecha').valueAsDate = new Date();
+  checklistState = {};
+  photosBuffer = [];
+  renderThumbs();
+  renderChecklist();
+}
+
+// ---------- Toast ----------
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+// ---------- Tabs ----------
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-nuevo').style.display = btn.dataset.tab==='nuevo' ? 'block':'none';
+    document.getElementById('tab-historial').style.display = btn.dataset.tab==='historial' ? 'block':'none';
+    document.getElementById('detalle-view').style.display = 'none';
+    if(btn.dataset.tab==='historial') renderTabla();
+  });
+});
+
+// ---------- Historial / Tabla ----------
+function renderTabla(){
+  const data = loadData();
+  const tipoF = document.getElementById('filtro-tipo').value;
+  const estadoF = document.getElementById('filtro-estado').value;
+  const buscar = document.getElementById('filtro-busqueda').value.toLowerCase();
+
+  const filtrados = data.filter(r=>{
+    if(tipoF && r.tipo!==tipoF) return false;
+    if(estadoF && r.estado!==estadoF) return false;
+    if(buscar && !(r.vin.toLowerCase().includes(buscar) || r.modelo.toLowerCase().includes(buscar))) return false;
+    return true;
+  });
+
+  const cont = document.getElementById('tabla-container');
+  if(filtrados.length===0){
+    cont.innerHTML = `<div class="empty">Aún no hay vehículos registrados con estos filtros.<br>Ve a "Nuevo registro" para crear el primero.</div>`;
+    return;
+  }
+
+  cont.innerHTML = `
+    <table>
+      <thead><tr>
+        <th>VIN</th><th>Modelo</th><th>Tipo</th><th>Fecha</th><th>Responsable</th><th>Estado</th>
+      </tr></thead>
+      <tbody>
+        ${filtrados.map(r=>`
+          <tr class="row" data-id="${r.id}">
+            <td class="vin-cell">${r.vin}</td>
+            <td>${r.modelo}</td>
+            <td><span class="badge-tipo">${r.tipo}</span></td>
+            <td>${r.fecha||'-'}</td>
+            <td>${r.responsable}</td>
+            <td><span class="stamp ${r.estado}">${r.estado}</span></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+  cont.querySelectorAll('.row').forEach(row=>{
+    row.addEventListener('click', ()=> verDetalle(row.dataset.id));
+  });
+}
+['filtro-tipo','filtro-estado','filtro-busqueda'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', renderTabla);
+});
+
+document.getElementById('btn-exportar').addEventListener('click', ()=>{
+  const data = loadData();
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `respaldo_qc_vehiculos_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// ---------- Detalle ----------
+function verDetalle(id){
+  const data = loadData();
+  const r = data.find(x=>x.id===id);
+  if(!r) return;
+
+  document.getElementById('tab-nuevo').style.display='none';
+  document.getElementById('tab-historial').style.display='none';
+  document.getElementById('detalle-view').style.display='block';
+
+  const checklistHtml = CHECKLIST_ITEMS.map(item=>{
+    const val = r.checklist[item.id] || 'sin registrar';
+    const cls = val==='bien'?'aprobado':val==='observado'?'observado':val==='malo'?'rechazado':'';
+    return `<tr><td>${item.label}</td><td><span class="stamp ${cls}" style="font-size:11px;">${val}</span></td></tr>`;
+  }).join('');
+
+  document.getElementById('detalle-content').innerHTML = `
+    <div class="detail-header">
+      <div>
+        <h2 style="margin:0 0 4px 0;">${r.modelo}</h2>
+        <div class="mono" style="color:var(--muted);">VIN: ${r.vin}</div>
+      </div>
+      <div style="text-align:right;">
+        <span class="stamp ${r.estado}">${r.estado}</span>
+        <div style="color:var(--muted);font-size:12px;margin-top:6px;">${r.fecha||''} · ${r.responsable}</div>
+      </div>
+      <button class="close-x no-print" id="btn-cerrar-detalle">✕</button>
+    </div>
+    <table style="margin-bottom:16px;">
+      <tbody>${checklistHtml}</tbody>
+    </table>
+    ${r.observaciones ? `<p><b>Observaciones:</b> ${r.observaciones}</p>` : ''}
+    ${r.fotos && r.fotos.length ? `
+      <h3 style="font-size:15px;color:var(--amber);">Fotos</h3>
+      <div class="thumbs">${r.fotos.map(f=>`<div class="thumb" style="width:140px;height:140px;"><img src="${f}"></div>`).join('')}</div>
+    ` : ''}
+    <div class="actions-row no-print">
+      <button class="btn secondary" id="btn-imprimir">Exportar / Imprimir reporte</button>
+      <button class="btn danger" id="btn-eliminar">Eliminar registro</button>
+    </div>
+  `;
+
+  document.getElementById('btn-cerrar-detalle').addEventListener('click', ()=>{
+    document.getElementById('detalle-view').style.display='none';
+    document.getElementById('tab-historial').style.display='block';
+  });
+  document.getElementById('btn-imprimir').addEventListener('click', ()=> window.print());
+  document.getElementById('btn-eliminar').addEventListener('click', ()=>{
+    if(confirm('¿Eliminar este registro de forma permanente?')){
+      const nuevos = loadData().filter(x=>x.id!==id);
+      saveData(nuevos);
+      document.getElementById('detalle-view').style.display='none';
+      document.getElementById('tab-historial').style.display='block';
+      renderTabla();
+    }
+  });
+}
+
+// ---------- Init ----------
+if(!HAS_LS){
+  console.warn('localStorage no disponible en este entorno: los datos se guardarán solo en memoria durante esta sesión.');
+}
+renderTabla();
+</script>
+</body>
+</html>
